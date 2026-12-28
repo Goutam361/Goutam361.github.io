@@ -920,6 +920,9 @@
       color: #ffffff;
       transform: scale(1.08);
     }
+    .cal-day-cell[aria-current="date"] {
+      box-shadow: inset 0 0 0 1px #df538a;
+    }
     .cal-day-cell.selected {
       background: #181316 !important;
       color: #ffffff !important;
@@ -1015,46 +1018,6 @@
       background: #181316;
       border-color: #181316;
       color: #ffffff;
-    }
-
-    /* Custom Plan Input Box */
-    .custom-plan-wrapper {
-      margin-top: -6px;
-      margin-bottom: 14px;
-      text-align: left;
-      animation: modalPopIn 0.25s ease;
-    }
-    .custom-plan-label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #3b3236;
-      margin-bottom: 6px;
-      font-family: var(--font-main);
-    }
-    .custom-plan-input {
-      width: 100%;
-      height: 48px;
-      padding: 0 16px;
-      background: #ffffff;
-      border: 1.5px solid #e7dfe2;
-      border-radius: 16px;
-      font-family: var(--font-main);
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: #181316;
-      outline: none;
-      box-sizing: border-box;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    .custom-plan-input:focus {
-      border-color: #181316;
-      box-shadow: 0 0 0 3px rgba(24, 19, 22, 0.08);
-    }
-    .custom-plan-input::placeholder {
-      color: #a09095;
-      font-weight: 400;
-      font-size: 0.9rem;
     }
 
     /* Stage 3 Confirmed Card (Matcha Completed Style - Image 2) */
@@ -1276,14 +1239,14 @@
 
         <div class="slider-container" id="sliderContainer">
           <div class="slider-track" id="sliderTrack">
-            <span class="slider-label slider-label-yes" id="labelYes">Yes 🤍</span>
+            <span class="slider-label slider-label-no" id="labelNo">No 🤨</span>
             <div class="slider-knob" id="sliderKnob">
               <div class="slider-knob-icon">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
               </div>
             </div>
-            <span class="slider-label slider-label-no" id="labelNo">No 🤨</span>
+            <span class="slider-label slider-label-yes" id="labelYes">Yes 🤍</span>
           </div>
           <div class="maintenance-tooltip" id="maintenanceTooltip">Under maintenance 🚧</div>
           <p class="slider-hint">← Slide to choose →</p>
@@ -1389,7 +1352,7 @@
         <p class="activity-sub">Choose our date plan 🤍</p>
 
         <div class="activity-options-list">
-          <div class="activity-option-item" onclick="selectActivity('Movies', this)">
+          <div class="activity-option-item selected" onclick="selectActivity(this)">
             <div style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🎬</span>
               <div class="activity-opt-info">
@@ -1399,17 +1362,17 @@
             <div class="activity-check-box">✓</div>
           </div>
 
-          <div class="activity-option-item selected" onclick="selectActivity('Similipal', this)">
+          <div class="activity-option-item" onclick="selectActivity(this)">
             <div style="display:flex; align-items:center;">
-              <span class="activity-opt-icon">🚗</span>
+              <span class="activity-opt-icon">🍦</span>
               <div class="activity-opt-info">
-                <span class="activity-opt-title">Similipal</span>
+                <span class="activity-opt-title">Ice Cream</span>
               </div>
             </div>
             <div class="activity-check-box">✓</div>
           </div>
 
-          <div class="activity-option-item" onclick="selectActivity('Dominos', this)">
+          <div class="activity-option-item" onclick="selectActivity(this)">
             <div style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🍕</span>
               <div class="activity-opt-info">
@@ -1419,23 +1382,16 @@
             <div class="activity-check-box">✓</div>
           </div>
 
-          <div class="activity-option-item" id="optCustomActivity" onclick="selectActivity('Custom', this)">
+          <div class="activity-option-item" onclick="selectActivity(this)">
             <div style="display:flex; align-items:center;">
-              <span class="activity-opt-icon">✨</span>
+              <span class="activity-opt-icon">🥣</span>
               <div class="activity-opt-info">
-                <span class="activity-opt-title">Your Plan</span>
+                <span class="activity-opt-title">Panipuri</span>
               </div>
             </div>
             <div class="activity-check-box">✓</div>
           </div>
         </div>
-
-        <div id="customPlanWrapper" class="custom-plan-wrapper" style="display: none;">
-          <label class="custom-plan-label" for="customPlanInput">Your Plan ✍️</label>
-          <input type="text" id="customPlanInput" class="custom-plan-input" placeholder="e.g. Street walk, Panipuri, Sunset date... 🤍" maxlength="60" />
-        </div>
-
-        <div id="activityAlertMsg" class="date-alert-msg"></div>
 
         <button type="button" class="btn-set-date" id="btnSetActivity" onclick="submitActivityChoice()">
           Lock Our Plan! 🤍 →
@@ -1469,7 +1425,7 @@
             <span class="confirm-item-icon">✨</span>
             <div class="confirm-item-text">
               <span class="confirm-item-label">Date Plan</span>
-              <span class="confirm-item-val" id="confirmedActivityText">Similipal 🚗</span>
+              <span class="confirm-item-val" id="confirmedActivityText">-</span>
             </div>
           </div>
         </div>
@@ -1570,7 +1526,7 @@
   }
 
   /* ─────────────────────────────────────────
-     SLIDER DECISION TOGGLE (YES ← 🔘 → NO)
+     SLIDER DECISION TOGGLE (NO ← 🔘 → YES)
   ──────────────────────────────────────── */
   const sliderTrack = document.getElementById('sliderTrack');
   const sliderKnob = document.getElementById('sliderKnob');
@@ -1596,7 +1552,7 @@
     "Work in progress... try YES 🤭",
     "Error 418: I'm a teapot, not a NO 🫖",
     "Button out of order 🚫",
-    "Nope, sliding right is restricted 🔒",
+    "Nope, sliding left is restricted 🔒",
     "Option temporarily offline 📡",
     "You know the only answer is YES 🤍"
   ];
@@ -1639,11 +1595,11 @@
     sliderKnob.style.left = clamped + '%';
 
     // Interactive glow feedback
-    if (clamped < 38) {
-      const intensity = (38 - clamped) / 24;
-      sliderKnob.style.boxShadow = `0 4px 20px rgba(52, 199, 89, ${0.5 * intensity})`;
-    } else if (clamped > 62) {
+    if (clamped > 62) {
       const intensity = (clamped - 62) / 24;
+      sliderKnob.style.boxShadow = `0 4px 20px rgba(52, 199, 89, ${0.5 * intensity})`;
+    } else if (clamped < 38) {
+      const intensity = (38 - clamped) / 24;
       sliderKnob.style.boxShadow = `0 4px 20px rgba(255, 69, 58, ${0.5 * intensity})`;
     } else {
       sliderKnob.style.boxShadow = '0 4px 16px rgba(0,0,0,0.12)';
@@ -1706,7 +1662,7 @@
     const deltaPct = (deltaX / trackWidth) * 100;
     const newPct = knobStartLeft + deltaPct;
     setKnobPct(newPct);
-    if (newPct >= 68 && !hasTriggeredNoThisDrag) {
+    if (newPct <= 32 && !hasTriggeredNoThisDrag) {
       hasTriggeredNoThisDrag = true;
       showMaintenanceMsg();
     }
@@ -1717,9 +1673,9 @@
     isDragging = false;
     const curPct = getKnobPct();
 
-    // Slide LEFT <= 22% -> YES!
-    if (curPct <= 24) {
-      if (sliderKnob) sliderKnob.style.left = '14%';
+    // Slide right to choose Yes.
+    if (curPct >= 76) {
+      if (sliderKnob) sliderKnob.style.left = '86%';
       setTimeout(() => {
         const rect = sliderKnob ? sliderKnob.getBoundingClientRect() : null;
         const fakeE = rect ? {
@@ -1728,14 +1684,8 @@
         } : null;
         onYesClick(fakeE);
       }, 120);
-    }
-    // Slide RIGHT >= 76% -> NO (Under maintenance!)
-    else if (curPct >= 76) {
-      showMaintenanceMsg();
-      snapToCenter();
-    }
-    // Released in middle -> snap back
-    else {
+    } else {
+      // Left drags already triggered the No feedback while moving.
       snapToCenter();
     }
   }
@@ -1756,14 +1706,14 @@
     });
   }
 
-  // Tapping "Yes" label also smoothly slides knob left & triggers Yes
+  // Tapping "Yes" also slides the knob right.
   if (labelYes) {
     labelYes.addEventListener('click', (e) => {
       if (hasClickedYes) return;
       const env = document.getElementById('envelope');
       if (env && !env.classList.contains('open')) return;
       if (sliderKnob) {
-        sliderKnob.style.left = '14%';
+        sliderKnob.style.left = '86%';
         sliderKnob.style.boxShadow = '0 4px 20px rgba(52, 199, 89, 0.6)';
       }
       setTimeout(() => {
@@ -1779,7 +1729,7 @@
       const env = document.getElementById('envelope');
       if (env && !env.classList.contains('open')) return;
       if (sliderKnob) {
-        sliderKnob.style.left = '76%';
+        sliderKnob.style.left = '24%';
         sliderKnob.style.boxShadow = '0 4px 20px rgba(255, 69, 58, 0.6)';
         setTimeout(() => {
           snapToCenter();
@@ -1863,7 +1813,6 @@
   /* ─────────────────────────────────────────
      DATE CHOOSER & CALENDAR LOGIC (Sundays & Holidays Only)
   ──────────────────────────────────────── */
-  let calCurrentDate = new Date();
   let selectedDateObj = null;
   let selectedDateStr = "";
   let selectedSpecialType = "";
@@ -1932,15 +1881,30 @@
     return { available: false, type: 'workday', name: 'Workday 🔒' };
   }
 
+  function calendarRange() {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    // Clamp to the last day of the next month (e.g. Jan 31 -> Feb 28/29).
+    const end = new Date(start.getFullYear(), start.getMonth() + 2, 0);
+    end.setDate(Math.min(start.getDate(), end.getDate()));
+    return { start, end };
+  }
+
+  function dateInRange(date, { start, end } = calendarRange()) {
+    return date && date >= start && date <= end;
+  }
+
   function renderCalendar() {
     const scrollBody = document.getElementById('calScrollBody');
     if (!scrollBody) return;
     scrollBody.innerHTML = '';
 
-    const year = 2026;
-
-    // Render only November and December 2026
-    for (let month = 10; month <= 11; month++) {
+    const range = calendarRange();
+    const { start, end } = range;
+    if (selectedDateObj && !dateInRange(selectedDateObj, range)) clearSelectedDate();
+    for (const monthDate of [start, end]) {
+      const year = monthDate.getFullYear();
+      const month = monthDate.getMonth();
       const monthSection = document.createElement('div');
       monthSection.className = 'cal-month-section';
       monthSection.id = `calMonth-${year}-${month}`;
@@ -1953,8 +1917,9 @@
       const daysGrid = document.createElement('div');
       daysGrid.className = 'cal-month-days-grid';
 
-      const firstDayIndex = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const firstDay = monthDate === start ? start.getDate() : 1;
+      const lastDay = monthDate === end ? end.getDate() : new Date(year, month + 1, 0).getDate();
+      const firstDayIndex = new Date(year, month, firstDay).getDay();
 
       // Empty padding cells
       for (let p = 0; p < firstDayIndex; p++) {
@@ -1964,14 +1929,15 @@
       }
 
       // Days of the month
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dayOfWeek = (firstDayIndex + d - 1) % 7;
+      for (let d = firstDay; d <= lastDay; d++) {
+        const dayOfWeek = (firstDayIndex + d - firstDay) % 7;
         const status = checkDayAvailability(year, month, d, dayOfWeek);
 
         const cell = document.createElement('div');
         cell.className = 'cal-day-cell';
         cell.textContent = d;
         cell.dataset.date = `${year}-${month}-${d}`;
+        if (monthDate === start && d === firstDay) cell.setAttribute('aria-current', 'date');
 
         if (!status.available) {
           cell.classList.add('disabled');
@@ -2004,28 +1970,20 @@
     }
   }
 
-  function scrollToActiveMonth(smooth = false) {
+  function scrollToActiveMonth() {
     const scrollBody = document.getElementById('calScrollBody');
     if (!scrollBody) return;
-
-    const today = new Date();
-    let targetYear = 2026;
-    let targetMonth = today.getMonth();
-
-    if (selectedDateObj && selectedDateObj.getFullYear() === 2026) {
-      targetMonth = selectedDateObj.getMonth();
-    }
-
-    const targetEl = document.getElementById(`calMonth-${targetYear}-${targetMonth}`);
-    if (targetEl) {
-      setTimeout(() => {
-        targetEl.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-      }, 10);
-    }
+    const selected = scrollBody.querySelector('.selected');
+    scrollBody.scrollTop = selected ? selected.offsetTop - scrollBody.offsetTop - scrollBody.clientHeight / 2 : 0;
   }
 
   function selectDate(year, month, day, status) {
-    selectedDateObj = new Date(year, month, day);
+    const date = new Date(year, month, day);
+    if (!dateInRange(date)) {
+      renderCalendar();
+      return;
+    }
+    selectedDateObj = date;
     const dd = String(day).padStart(2, '0');
     const mm = String(month + 1).padStart(2, '0');
     selectedDateStr = `${dd}/${mm}/${year}`;
@@ -2069,11 +2027,8 @@
 
   function goToToday(e) {
     if (e) e.stopPropagation();
-    const today = new Date();
-    const targetEl = document.getElementById(`calMonth-${today.getFullYear()}-${today.getMonth()}`);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    renderCalendar();
+    document.getElementById('calScrollBody').scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function toggleCalendar(e) {
@@ -2085,12 +2040,12 @@
       if (wrapper) wrapper.classList.toggle('active', isOpen);
       if (isOpen) {
         renderCalendar();
-        scrollToActiveMonth(false);
+        scrollToActiveMonth();
       }
     }
   }
 
-  // Close calendar popup on click outside
+  // Check outside clicks before a submit handler can reopen the date picker.
   document.addEventListener('click', function(e) {
     const popup = document.getElementById('calendarPopup');
     const wrapper = document.getElementById('dateInputWrapper');
@@ -2100,29 +2055,13 @@
         wrapper.classList.remove('active');
       }
     }
-  });
+  }, { capture: true });
 
   /* Stage navigation & Date Type selection */
-  let selectedActivity = "Similipal";
-
-  function selectActivity(activityName, el) {
-    selectedActivity = activityName;
+  function selectActivity(option) {
     document.querySelectorAll('.activity-option-item').forEach(item => {
-      item.classList.remove('selected');
+      item.classList.toggle('selected', item === option);
     });
-    if (el) {
-      el.classList.add('selected');
-    }
-    const customWrap = document.getElementById('customPlanWrapper');
-    const customInp = document.getElementById('customPlanInput');
-    if (activityName === 'Custom') {
-      if (customWrap) customWrap.style.display = 'block';
-      if (customInp) customInp.focus();
-    } else {
-      if (customWrap) customWrap.style.display = 'none';
-    }
-    const alertEl = document.getElementById('activityAlertMsg');
-    if (alertEl) alertEl.textContent = '';
   }
 
   function showDateChooser() {
@@ -2176,7 +2115,8 @@
     const alertEl = document.getElementById('dateAlertMsg');
     const timeSelect = document.getElementById('timeSelect');
 
-    if (!selectedDateObj) {
+    if (!dateInRange(selectedDateObj)) {
+      clearSelectedDate();
       if (alertEl) alertEl.textContent = "Please pick a Sunday or Holiday first! 🗓️🤍";
       toggleCalendar();
       return;
@@ -2190,7 +2130,7 @@
 
     if (alertEl) alertEl.textContent = '';
 
-    // Next step: Choose Date Plan (Movies, Similipal, Dominos)
+    // Next step: choose a date plan.
     const s1 = document.getElementById('successStage1');
     const s2 = document.getElementById('successStage2');
     const sAct = document.getElementById('successStageActivity');
@@ -2202,28 +2142,15 @@
   }
 
   function submitActivityChoice() {
-    const alertEl = document.getElementById('activityAlertMsg');
-    const customInp = document.getElementById('customPlanInput');
-
-    let finalPlan = selectedActivity;
-    let activityIcon = '✨';
-
-    if (selectedActivity === 'Custom') {
-      const userPlan = customInp ? customInp.value.trim() : '';
-      if (!userPlan) {
-        if (alertEl) alertEl.textContent = "Please type your plan! ✍️";
-        if (customInp) customInp.focus();
-        return;
-      }
-      finalPlan = userPlan;
-      activityIcon = '✨';
-    } else if (selectedActivity === 'Movies') {
-      activityIcon = '🎬';
-    } else if (selectedActivity === 'Similipal') {
-      activityIcon = '🚗';
-    } else if (selectedActivity === 'Dominos') {
-      activityIcon = '🍕';
+    if (!dateInRange(selectedDateObj)) {
+      clearSelectedDate();
+      backToDateChooser();
+      submitDateChoice();
+      return;
     }
+    const option = document.querySelector('.activity-option-item.selected');
+    const finalPlan = option.querySelector('.activity-opt-title').textContent;
+    const activityIcon = option.querySelector('.activity-opt-icon').textContent;
 
     const timeSelect = document.getElementById('timeSelect');
     const chosenTime = timeSelect ? timeSelect.value : '';
