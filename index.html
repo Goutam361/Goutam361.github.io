@@ -405,6 +405,7 @@
     }
     .letter-message {
       font-size: clamp(1.75rem, 5vw, 2.15rem);
+      text-wrap: balance;
       font-weight: 800;
       color: #181316;
       letter-spacing: -0.03em;
@@ -1199,13 +1200,13 @@
     <!-- Peeking memo cards behind capsule (Exact match to Image 1) -->
     <div class="peeking-cards-container">
       <div class="peek-card peek-card-1">
-        <span>Nov • Dec 2026 📅</span>
+        <span>Movie? 🎬</span>
       </div>
       <div class="peek-card peek-card-2">
-        <span>Only for you 🤍</span>
+        <span>Ice cream? 🍦</span>
       </div>
       <div class="peek-card peek-card-3">
-        <span>A special day ✨</span>
+        <span>Panipuri? 🥣</span>
       </div>
     </div>
 
@@ -1234,7 +1235,7 @@
           <span>INVITATION • FOR SWAPNA 🤍</span>
         </div>
         <h2 class="letter-message">
-          Can I take you out?
+          Madam ji, kahin ghoomne chalein?
         </h2>
 
         <div class="slider-container" id="sliderContainer">
@@ -1261,16 +1262,16 @@
     <!-- Stage 1: Cat GIF + Yay Message (Matcha Modal Style - Image 2) -->
     <div id="successStage1">
       <div class="matcha-status-badge">
-        <span>💍</span>
+        <span>🙌</span>
       </div>
       <div class="success-gif-wrapper" id="gifWrapper">
         <img src="b0a0d3ca623a3c9ea21668ccf5785a50.jpg" alt="Swapna" />
       </div>
-      <h2 class="modal-title">Yay! You said YES! 🤍</h2>
-      <p class="modal-sub">I've got something really special planned for us.</p>
+      <h2 class="modal-title">Chalo phir!</h2>
+      <p class="modal-sub">Ab bas kab aur kahan, ye decide karna hai.</p>
       
       <button type="button" class="btn-next-step" id="btnNextStep" onclick="showDateChooser()">
-        Pick a Date 🗓️ →
+        Pick a Day 🗓️ →
       </button>
     </div>
 
@@ -1285,8 +1286,8 @@
           <span>📅</span>
         </div>
 
-        <h2 class="date-title">When are you free?</h2>
-        <p class="date-sub">Choose a day & time that works best for you 🤍</p>
+        <h2 class="date-title">Kab free ho?</h2>
+        <p class="date-sub">Jo din aur time suit kare, woh choose kar lo.</p>
 
         <div class="date-form-group">
           <label class="date-form-label" for="selectedDateInput">Pick a Day 📅</label>
@@ -1348,8 +1349,8 @@
           <span>✨</span>
         </div>
 
-        <h2 class="activity-title">What are we doing?</h2>
-        <p class="activity-sub">Choose our date plan 🤍</p>
+        <h2 class="activity-title">Kya plan hai?</h2>
+        <p class="activity-sub">Movie dekhein ya kuch khaane chalein?</p>
 
         <div class="activity-options-list">
           <div class="activity-option-item selected" onclick="selectActivity(this)">
@@ -1394,7 +1395,7 @@
         </div>
 
         <button type="button" class="btn-set-date" id="btnSetActivity" onclick="submitActivityChoice()">
-          Lock Our Plan! 🤍 →
+          Plan pakka karein →
         </button>
       </div>
     </div>
@@ -1402,9 +1403,9 @@
     <!-- Stage 3: Confirmed Screen (Matcha Completed Style - Image 2) -->
     <div id="successStage3">
       <div class="confirmed-card">
-        <div class="confirmed-badge">💍</div>
-        <h2 class="confirmed-title">It's a Date!</h2>
-        <p class="confirmed-sub">Our special date is locked 🤍</p>
+        <div class="confirmed-badge">🎉</div>
+        <h2 class="confirmed-title">Plan pakka!</h2>
+        <p class="confirmed-sub">Chalo, phir milte hain!</p>
 
         <div class="confirmed-details-box">
           <div class="confirm-detail-item">
@@ -1424,14 +1425,14 @@
           <div class="confirm-detail-item">
             <span class="confirm-item-icon">✨</span>
             <div class="confirm-item-text">
-              <span class="confirm-item-label">Date Plan</span>
+              <span class="confirm-item-label">Plan</span>
               <span class="confirm-item-val" id="confirmedActivityText">-</span>
             </div>
           </div>
         </div>
 
         <button type="button" class="btn-change-choice" onclick="reopenDateChooser()">
-          Change Date / Plan 🗓️
+          Change Plan 🗓️
         </button>
       </div>
     </div>
