@@ -671,7 +671,7 @@
     }
 
     /* Modal Titles & Subtitles */
-    .modal-title, .date-title, .activity-title, .confirmed-title {
+    .modal-title, .date-title, .activity-title {
       font-family: var(--font-main);
       font-size: 1.55rem;
       font-weight: 700;
@@ -1041,16 +1041,12 @@
     .confirmed-card {
       text-align: center;
     }
-    .confirmed-title {
-      font-size: clamp(1.25rem, 6vw, 1.55rem);
-      text-wrap: balance;
-    }
     .confirmed-details-box {
       background: #ffffff;
       border: 1px solid rgba(0, 0, 0, 0.06);
       border-radius: 20px;
       padding: 16px 20px;
-      margin: 18px 0;
+      margin: 0 0 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1398,8 +1394,6 @@
     <!-- Stage 3: Confirmed Screen (Matcha Completed Style - Image 2) -->
     <div id="successStage3">
       <div class="confirmed-card">
-        <h2 class="confirmed-title">Milte hain, Sherni ji!</h2>
-
         <div class="confirmed-details-box">
           <div class="confirm-detail-item">
             <span class="confirm-item-icon">📅</span>
