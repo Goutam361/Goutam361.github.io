@@ -679,7 +679,7 @@
       letter-spacing: -0.025em;
       margin-bottom: 6px;
     }
-    .modal-sub, .date-sub, .activity-sub, .confirmed-sub {
+    .modal-sub, .date-sub, .activity-sub {
       font-family: var(--font-main);
       font-size: 0.94rem;
       color: #6e6468;
@@ -1041,17 +1041,9 @@
     .confirmed-card {
       text-align: center;
     }
-    .confirmed-badge {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06), inset 0 1px 1px rgba(255, 255, 255, 1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.2rem;
+    .confirmed-title {
+      font-size: clamp(1.25rem, 6vw, 1.55rem);
+      text-wrap: balance;
     }
     .confirmed-details-box {
       background: #ffffff;
@@ -1406,9 +1398,7 @@
     <!-- Stage 3: Confirmed Screen (Matcha Completed Style - Image 2) -->
     <div id="successStage3">
       <div class="confirmed-card">
-        <div class="confirmed-badge">🎉</div>
-        <h2 class="confirmed-title">Plan pakka!</h2>
-        <p class="confirmed-sub">Chalo, phir milte hain!</p>
+        <h2 class="confirmed-title">Milte hain, Sherni ji!</h2>
 
         <div class="confirmed-details-box">
           <div class="confirm-detail-item">
