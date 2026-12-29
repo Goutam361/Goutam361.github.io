@@ -2202,7 +2202,11 @@
     const n = Math.floor(pos);
     const energy = waveLevels[n] + (waveLevels[n + 1] - waveLevels[n]) * (pos - n);
     const opacity = Math.min(1, (time - 12.9) * 3, (30.35 - time) * 3);
-    waves.forEach((wave, i) => drawWave(wave, i, beat, energy, opacity));
+    waves.forEach((wave, i) => {
+      if (activityOptions[i].getAttribute('aria-pressed') === 'true') {
+        drawWave(wave, i, beat, energy, opacity);
+      }
+    });
     cancelAnimationFrame(pulseFrame);
     pulseFrame = requestAnimationFrame(syncActivityPulse);
   }
@@ -2212,6 +2216,12 @@
 
   function updateActivityControls() {
     const count = selectedActivities().length;
+    activityOptions.forEach((item, i) => {
+      if (item.getAttribute('aria-pressed') !== 'true') {
+        waves[i].ctx.clearRect(0, 0, 720, 120);
+      }
+    });
+    syncActivityPulse();
     document.getElementById('btnSetActivity').disabled = count === 0;
     toggleAllActivities.textContent = count === activityOptions.length ? 'Clear all' : 'Select all';
   }
