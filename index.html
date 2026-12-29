@@ -1182,7 +1182,8 @@
 <body>
 
   <!-- Audio elements -->
-  <audio id="bgm" src="1st-part.mp4" loop preload="auto"></audio>
+  <audio id="bgm" src="intro-loop.m4a" loop preload="auto"></audio>
+  <audio id="yesBgm" src="after-yes.m4a" preload="auto"></audio>
   <audio id="gunSfx" src="gun_sfx.mp4" preload="auto"></audio>
 
   <!-- Ambient Living Pastel Mesh Gradient Orbs (Dreamy Apple / Matcha Background) -->
@@ -1443,20 +1444,15 @@
      CORE AUDIO & GLOBALS
   ──────────────────────────────────────── */
   const bgm = document.getElementById('bgm');
-  let isPlaying = false;
-  if (bgm) {
-    bgm.volume = 0.5;
-  }
+  const yesBgm = document.getElementById('yesBgm');
+  let hasClickedYes = false;
+  bgm.volume = 0.5;
 
   function playBgm() {
-    if (bgm && !isPlaying) {
-      bgm.volume = 0.5;
-      bgm.muted = false;
-      const p = bgm.play();
-      if (p !== undefined) {
-        p.then(() => { isPlaying = true; }).catch(() => {});
-      }
-    }
+    const track = hasClickedYes ? yesBgm : bgm;
+    if (!track.paused || track.ended) return;
+    // If playback is blocked, the next gesture retries the current track.
+    track.play().catch(() => {});
   }
 
   // Attempt to play on any first user interaction
@@ -1522,7 +1518,6 @@
     if (wrap) {
       wrap.classList.add('is-open');
     }
-    // Start 1st-part.mp4 music on opening
     playBgm();
   }
 
@@ -1539,7 +1534,6 @@
   const gunSfx = document.getElementById('gunSfx');
 
   let dodgeCount = 0;
-  let hasClickedYes = false;
   let noDodgeTimer = null;
   let lastReportedDodgeCount = 0;
 
@@ -1677,14 +1671,7 @@
     // Slide right to choose Yes.
     if (curPct >= 76) {
       if (sliderKnob) sliderKnob.style.left = '86%';
-      setTimeout(() => {
-        const rect = sliderKnob ? sliderKnob.getBoundingClientRect() : null;
-        const fakeE = rect ? {
-          clientX: rect.left + rect.width / 2,
-          clientY: rect.top + rect.height / 2
-        } : null;
-        onYesClick(fakeE);
-      }, 120);
+      onYesClick(null, 120);
     } else {
       // Left drags already triggered the No feedback while moving.
       snapToCenter();
@@ -1717,9 +1704,7 @@
         sliderKnob.style.left = '86%';
         sliderKnob.style.boxShadow = '0 4px 20px rgba(52, 199, 89, 0.6)';
       }
-      setTimeout(() => {
-        onYesClick(e);
-      }, 200);
+      onYesClick(e, 200);
     });
   }
 
@@ -1743,21 +1728,24 @@
   /* ─────────────────────────────────────────
      YES BUTTON CLICK
   ──────────────────────────────────────── */
-  function onYesClick(e) {
+  function onYesClick(e, animationDelay) {
+    if (hasClickedYes) return;
     hasClickedYes = true;
     if (noDodgeTimer) {
       clearTimeout(noDodgeTimer);
       noDodgeTimer = null;
     }
-    if (bgm) {
-      bgm.src = '2nd-part.mp4';
-      bgm.volume = 1.0;
-      bgm.currentTime = 0;
-      bgm.play().then(() => {
-        isPlaying = true;
-      }).catch(err => {
-        console.log("Could not play 2nd part audio:", err);
-      });
+    // Start playback in the tap/touch event, before the slider animation ends.
+    bgm.pause();
+    gunSfx.pause();
+    playBgm();
+    setTimeout(() => showYes(e), animationDelay);
+  }
+
+  function showYes(e) {
+    if (!e) {
+      const rect = sliderKnob.getBoundingClientRect();
+      e = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
     }
     // Ripple burst from click position
     const rip = document.createElement('div');
