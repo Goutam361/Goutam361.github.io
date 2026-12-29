@@ -980,15 +980,17 @@
       cursor: pointer;
       transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
       text-align: left;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .activity-option-item {
-        scale: calc(1 + var(--pulse, 0) * 0.014);
-      }
-      .activity-opt-icon {
-        translate: 0 calc(var(--pulse, 0) * -3px);
-        scale: calc(1 + var(--pulse, 0) * 0.12);
-      }
+    .activity-wave {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
     }
     .activity-option-item:hover {
       border-color: #beb2b6;
@@ -1016,6 +1018,7 @@
       color: #181316;
     }
     .activity-check-box {
+      background: #fff;
       width: 26px;
       height: 26px;
       border-radius: 50%;
@@ -2149,33 +2152,77 @@
   // Follow the audio clock only during the harmonium break in after-yes v4.
   const activityStage = document.getElementById('successStageActivity');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let pulseFrame = 0;
+  // Midrange energy of the supplied recording, sampled every 40 ms from 12.90s.
+  const waveLevels = Array.from(
+    "c8fea9579668eabcec5e98b797568beefa789957acaba823becb758a72a9494699a7f988633324aa9c776436b64613122a77764343397536366449a4482345287a8726654a778887105d4248246648ca5224774400026bc3bc42007989fba9bc92016fffccca7566663975549c92037869e98bfa0001bff57ba8732000287437865441022ba87c67966eb76833320a99989a764680037aa9afdc984687a688a857a82786a769a721003497557855a9259965567abb72632203476232437adb5fffcddbea9fdca98665645101597423100167ca4aa63627c944000a9a",
+    value => parseInt(value, 16) / 15
+  );
+  const waveColors = [
+    ['#9663ff', '#f060bc'], ['#ff699e', '#ffb059'],
+    ['#ff9464', '#fa598b'], ['#4dbedc', '#8770ff']
+  ];
+  const waves = activityOptions.map((item, i) => {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'activity-wave';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = 720;
+    canvas.height = 120;
+    item.prepend(canvas);
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 720, 0);
+    gradient.addColorStop(0, waveColors[i][0]);
+    gradient.addColorStop(1, waveColors[i][1]);
+    return {ctx, gradient};
+  });
 
+  function drawWave({ctx, gradient}, row, beat, energy, opacity) {
+    ctx.clearRect(0, 0, 720, 120);
+    const phase = beat * Math.PI / 2 - row * 0.85;
+    const swell = (1 + Math.cos(phase)) / 2;
+    const amplitude = 11 + 19 * energy + 6 * swell;
+    for (let layer = 0; layer < 3; layer++) {
+      ctx.beginPath();
+      for (let x = 0; x <= 720; x += 8) {
+        const u = x / 720;
+        const angle = u * (8 + layer * 1.8) - phase * (1 + layer * 0.19) + layer * 1.7;
+        const y = 81 + layer * 10 - 21 * energy - 9 * swell +
+          amplitude * (0.7 * Math.sin(angle) + 0.3 * Math.cos(angle * 2 + phase));
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(720, 120);
+      ctx.lineTo(0, 120);
+      ctx.fillStyle = gradient;
+      ctx.globalAlpha = opacity * (0.26 + layer * 0.12);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = opacity * 0.8;
+      ctx.stroke();
+    }
+  }
+
+  let pulseFrame = 0;
   function syncActivityPulse() {
-    cancelAnimationFrame(pulseFrame);
-    pulseFrame = 0;
     const time = yesBgm.currentTime;
     if (activityStage.style.display !== 'flex' || reducedMotion.matches ||
         yesBgm.paused || yesBgm.muted || yesBgm.seeking || time < 12.9 || time >= 30.35) {
-      activityOptions.forEach(item => item.style.removeProperty('--pulse'));
+      if (pulseFrame) {
+        cancelAnimationFrame(pulseFrame);
+        pulseFrame = 0;
+        waves.forEach(({ctx}) => ctx.clearRect(0, 0, 720, 120));
+      }
       return;
     }
     const beat = (time - 13.36) * 152 / 60;
-    // Bounce down and back up, peaking on each beat. Only the visuals change.
-    const order = [0, 1, 2, 3, 2, 1];
-    const step = Math.max(0, Math.round(beat));
-    const strength = Math.max(0, 1 - Math.abs(beat - step) * 2);
-    const pulse = strength * strength * (3 - 2 * strength);
-    activityOptions.forEach((item, i) => {
-      if (i === order[step % order.length] && pulse > 0) {
-        item.style.setProperty('--pulse', pulse.toFixed(3));
-      } else {
-        item.style.removeProperty('--pulse');
-      }
-    });
+    const pos = (time - 12.9) * 25;
+    const n = Math.floor(pos);
+    const energy = waveLevels[n] + (waveLevels[n + 1] - waveLevels[n]) * (pos - n);
+    const opacity = Math.min(1, (time - 12.9) * 3, (30.35 - time) * 3);
+    waves.forEach((wave, i) => drawWave(wave, i, beat, energy, opacity));
+    cancelAnimationFrame(pulseFrame);
     pulseFrame = requestAnimationFrame(syncActivityPulse);
   }
-  for (const event of ['timeupdate', 'playing', 'pause', 'seeked', 'volumechange']) {
+  for (const event of ['timeupdate', 'playing', 'pause', 'seeking', 'seeked', 'volumechange']) {
     yesBgm.addEventListener(event, syncActivityPulse);
   }
 
