@@ -7,6 +7,7 @@
   <meta http-equiv="pragma" content="no-cache" />
   <meta http-equiv="expires" content="0" />
   <title>Swapna</title>
+  <link rel="preload" href="reload.wav" as="fetch" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -1184,7 +1185,7 @@
   <!-- Audio elements -->
   <audio id="bgm" src="intro-loop.m4a?v=2" loop preload="none"></audio>
   <audio id="yesBgm" src="after-yes.m4a?v=4" preload="auto"></audio>
-  <audio id="gunSfx" src="gun_sfx.mp4" preload="auto"></audio>
+  <audio id="gunSfx" src="reload.wav" preload="none"></audio>
 
   <!-- Ambient Living Pastel Mesh Gradient Orbs (Dreamy Apple / Matcha Background) -->
   <div class="ambient-mesh-bg">
@@ -1443,14 +1444,65 @@
   ──────────────────────────────────────── */
   const bgm = document.getElementById('bgm');
   const yesBgm = document.getElementById('yesBgm');
+  const gunSfx = document.getElementById('gunSfx');
   let hasClickedYes = false;
-  // Both files are levelled in the mix, including on phones with fixed media volume.
+  // Levels are baked into the files for phones with fixed media volume.
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   let introContext, introSource, introGain;
+  let reloadBuffer, reloadSource;
   let nativeLoop = !AudioEngine || location.protocol === 'file:';
-  const introBytes = nativeLoop ? null : fetch(bgm.src)
+  const loadSound = url => fetch(url)
     .then(response => response.ok ? response.arrayBuffer() : null)
     .catch(() => null);
+  const reloadBytes = nativeLoop ? null : loadSound(gunSfx.src);
+  const introBytes = nativeLoop ? null : loadSound(bgm.src);
+  if (nativeLoop) gunSfx.preload = 'auto';
+
+  // Decode alongside the intro, in the context unlocked by opening the envelope.
+  async function prepareReload() {
+    try {
+      const bytes = await reloadBytes;
+      if (hasClickedYes) return;
+      if (bytes) reloadBuffer = await introContext.decodeAudioData(bytes);
+    } catch {
+      // Use the short WAV directly if this browser cannot decode a buffer.
+    }
+    if (!reloadBuffer && !hasClickedYes) gunSfx.preload = 'auto';
+  }
+
+  function stopReload() {
+    if (reloadSource) {
+      reloadSource.stop();
+      reloadSource = null;
+    }
+    if (!gunSfx.paused) gunSfx.pause();
+  }
+
+  function playReload() {
+    stopReload();
+    if (!reloadBuffer || introContext.state === 'closed') {
+      if (gunSfx.currentTime) gunSfx.currentTime = 0;
+      gunSfx.play().catch(() => {});
+      return;
+    }
+    if (introContext.state !== 'running') introContext.resume().catch(() => {});
+    const source = introContext.createBufferSource();
+    reloadSource = source;
+    source.buffer = reloadBuffer;
+    source.connect(introContext.destination);
+    source.onended = () => {
+      if (reloadSource === source) reloadSource = null;
+    };
+    const now = introContext.currentTime;
+    if (introGain) {
+      // Make room for the short mechanical clicks on small phone speakers.
+      const gain = introGain.gain;
+      gain.cancelScheduledValues(now);
+      gain.setTargetAtTime(0.32, now, 0.003);
+      gain.setTargetAtTime(1, now + reloadBuffer.duration, 0.035);
+    }
+    source.start(now);
+  }
 
   function playTrack(track) {
     if (track.paused && !track.ended) track.play().catch(() => {});
@@ -1458,8 +1510,9 @@
 
   async function startIntro() {
     try {
-      introContext = new AudioEngine();
+      introContext = new AudioEngine({ latencyHint: 'interactive' });
       introContext.resume().catch(() => {});
+      prepareReload();
       const bytes = await introBytes;
       if (hasClickedYes) return;
       if (!bytes) throw new Error('Intro unavailable');
@@ -1474,6 +1527,7 @@
       introSource.start();
     } catch {
       nativeLoop = true;
+      if (!introContext) gunSfx.preload = 'auto';
       if (!hasClickedYes) playTrack(bgm);
     }
   }
@@ -1489,7 +1543,8 @@
     bgm.pause();
     if (introSource && introGain) {
       const now = introContext.currentTime;
-      introGain.gain.setValueAtTime(1, now);
+      introGain.gain.cancelScheduledValues(now);
+      introGain.gain.setValueAtTime(introGain.gain.value, now);
       introGain.gain.linearRampToValueAtTime(0, now + 0.14);
       introSource.onended = () => introContext.close().catch(() => {});
       introSource.stop(now + 0.15);
@@ -1500,7 +1555,7 @@
   }
 
   // Attempt to play on any first user interaction
-  const unlockEvents = ['pointerdown', 'mousedown', 'click', 'touchstart', 'keydown'];
+  const unlockEvents = ['pointerdown', 'mousedown', 'click', 'touchstart', 'touchend', 'keydown'];
   function onUserGesture() { playBgm(); }
   unlockEvents.forEach(evt => document.addEventListener(evt, onUserGesture, { capture: true, passive: true }));
 
@@ -1575,7 +1630,6 @@
   const labelYes = document.getElementById('labelYes');
   const labelNo = document.getElementById('labelNo');
   const catGunPopup = document.getElementById('catGunPopup');
-  const gunSfx = document.getElementById('gunSfx');
 
   let dodgeCount = 0;
   let noDodgeTimer = null;
@@ -1601,18 +1655,10 @@
   let knobStartLeft = 50;
   let tooltipTimeout = null;
   let catGunTimeout = null;
+  let snapTimer = null;
 
   function triggerCatGunPopup() {
-    if (gunSfx) {
-      // Start at 0.9s to skip the silence delay in the audio file
-      try {
-        gunSfx.currentTime = 0.9;
-      } catch (err) {
-        gunSfx.currentTime = 0;
-      }
-      gunSfx.volume = 0.5;
-      gunSfx.play().catch(() => {});
-    }
+    playReload();
     if (catGunPopup) {
       catGunPopup.classList.add('show');
       if (catGunTimeout) clearTimeout(catGunTimeout);
@@ -1679,6 +1725,7 @@
     const env = document.getElementById('envelope');
     if (env && !env.classList.contains('open')) return;
 
+    clearTimeout(snapTimer);
     isDragging = true;
     hasTriggeredNoThisDrag = false;
     if (sliderKnob) sliderKnob.classList.add('dragging');
@@ -1717,7 +1764,11 @@
       if (sliderKnob) sliderKnob.style.left = '86%';
       onYesClick(null, 120);
     } else {
-      // Left drags already triggered the No feedback while moving.
+      // A phone may block native play() during touchmove but allow it on release.
+      if (hasTriggeredNoThisDrag && e.type === 'touchend' && !reloadBuffer &&
+          gunSfx.paused && !gunSfx.ended) {
+        playReload();
+      }
       snapToCenter();
     }
   }
@@ -1759,11 +1810,11 @@
       const env = document.getElementById('envelope');
       if (env && !env.classList.contains('open')) return;
       if (sliderKnob) {
-        sliderKnob.style.left = '24%';
+        // Keep the No label tappable during the bounce, even on narrow phones.
+        sliderKnob.style.left = '36%';
         sliderKnob.style.boxShadow = '0 4px 20px rgba(255, 69, 58, 0.6)';
-        setTimeout(() => {
-          snapToCenter();
-        }, 220);
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(snapToCenter, 220);
       }
       showMaintenanceMsg();
     });
@@ -1775,12 +1826,13 @@
   function onYesClick(e, animationDelay) {
     if (hasClickedYes) return;
     hasClickedYes = true;
+    clearTimeout(snapTimer);
     if (noDodgeTimer) {
       clearTimeout(noDodgeTimer);
       noDodgeTimer = null;
     }
     // Start playback in the tap/touch event, before the slider animation ends.
-    gunSfx.pause();
+    stopReload();
     transitionToSong();
     setTimeout(() => showYes(e), animationDelay);
   }
