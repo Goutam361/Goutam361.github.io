@@ -1182,8 +1182,8 @@
 <body>
 
   <!-- Audio elements -->
-  <audio id="bgm" src="intro-loop.m4a" loop preload="auto"></audio>
-  <audio id="yesBgm" src="after-yes.m4a" preload="auto"></audio>
+  <audio id="bgm" src="intro-loop.m4a?v=2" loop preload="none"></audio>
+  <audio id="yesBgm" src="after-yes.m4a?v=2" preload="auto"></audio>
   <audio id="gunSfx" src="gun_sfx.mp4" preload="auto"></audio>
 
   <!-- Ambient Living Pastel Mesh Gradient Orbs (Dreamy Apple / Matcha Background) -->
@@ -1446,13 +1446,59 @@
   const bgm = document.getElementById('bgm');
   const yesBgm = document.getElementById('yesBgm');
   let hasClickedYes = false;
-  bgm.volume = 0.5;
+  // Both files are levelled in the mix, including on phones with fixed media volume.
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let introContext, introSource, introGain;
+  let nativeLoop = !AudioEngine || location.protocol === 'file:';
+  const introBytes = nativeLoop ? null : fetch(bgm.src)
+    .then(response => response.ok ? response.arrayBuffer() : null)
+    .catch(() => null);
+
+  function playTrack(track) {
+    if (track.paused && !track.ended) track.play().catch(() => {});
+  }
+
+  async function startIntro() {
+    try {
+      introContext = new AudioEngine();
+      introContext.resume().catch(() => {});
+      const bytes = await introBytes;
+      if (hasClickedYes) return;
+      if (!bytes) throw new Error('Intro unavailable');
+      const buffer = await introContext.decodeAudioData(bytes);
+      if (hasClickedYes) return;
+      // A looping buffer wraps on the exact sample without seeking or reloading.
+      introSource = introContext.createBufferSource();
+      introSource.buffer = buffer;
+      introSource.loop = true;
+      introGain = introContext.createGain();
+      introSource.connect(introGain).connect(introContext.destination);
+      introSource.start();
+    } catch {
+      nativeLoop = true;
+      if (!hasClickedYes) playTrack(bgm);
+    }
+  }
 
   function playBgm() {
-    const track = hasClickedYes ? yesBgm : bgm;
-    if (!track.paused || track.ended) return;
-    // If playback is blocked, the next gesture retries the current track.
-    track.play().catch(() => {});
+    if (hasClickedYes) return playTrack(yesBgm);
+    if (nativeLoop) return playTrack(bgm);
+    if (!introContext) return startIntro();
+    if (introContext.state !== 'running') introContext.resume().catch(() => {});
+  }
+
+  function transitionToSong() {
+    bgm.pause();
+    if (introSource && introGain) {
+      const now = introContext.currentTime;
+      introGain.gain.setValueAtTime(1, now);
+      introGain.gain.linearRampToValueAtTime(0, now + 0.14);
+      introSource.onended = () => introContext.close().catch(() => {});
+      introSource.stop(now + 0.15);
+    } else if (introContext) {
+      introContext.close().catch(() => {});
+    }
+    playTrack(yesBgm);
   }
 
   // Attempt to play on any first user interaction
@@ -1566,7 +1612,7 @@
       } catch (err) {
         gunSfx.currentTime = 0;
       }
-      gunSfx.volume = 1.0;
+      gunSfx.volume = 0.5;
       gunSfx.play().catch(() => {});
     }
     if (catGunPopup) {
@@ -1736,9 +1782,8 @@
       noDodgeTimer = null;
     }
     // Start playback in the tap/touch event, before the slider animation ends.
-    bgm.pause();
     gunSfx.pause();
-    playBgm();
+    transitionToSong();
     setTimeout(() => showYes(e), animationDelay);
   }
 
