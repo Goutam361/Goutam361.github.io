@@ -7,6 +7,9 @@
   <meta http-equiv="pragma" content="no-cache" />
   <meta http-equiv="expires" content="0" />
   <title>Swapna</title>
+  <meta property="og:title" content="Swapna" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
   <link rel="preload" href="reload.wav" as="fetch" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1242,7 +1245,6 @@
 
       <!-- Letter Content Revealed on Open -->
       <div class="letter" id="letterCard">
-        <img src="cat-gun.png" alt="Watch out!" class="cat-gun-popup" id="catGunPopup" />
         <div class="letter-top-pill">
           <span>INVITATION • FOR SWAPNA 🤍</span>
         </div>
@@ -1271,13 +1273,13 @@
   </div>
 
   <div class="success-overlay" id="successOverlay">
-    <!-- Stage 1: Cat GIF + Yay Message (Matcha Modal Style - Image 2) -->
+    <!-- Stage 1: Celebration video -->
     <div id="successStage1">
       <div class="matcha-status-badge">
         <span>🙌</span>
       </div>
       <div class="success-video-wrapper" id="gifWrapper">
-        <video id="cycleVideo" src="cycle-ride.mp4?v=2" poster="cycle-ride.jpg?v=2"
+        <video id="cycleVideo"
           width="720" height="300" aria-label="Minion speeding off on a bike"
           preload="auto" autoplay muted loop playsinline></video>
       </div>
@@ -1604,6 +1606,14 @@
      ENVELOPE CONTROLS (Open Love Letter)
   ──────────────────────────────────────── */
   function openEnvelope() {
+    // Keep reaction images out of link previews. Load once on the first tap.
+    if (!catGunPopup.isConnected) {
+      catGunPopup.src = 'cat-gun.png';
+      document.getElementById('letterCard').prepend(catGunPopup);
+      const video = document.getElementById('cycleVideo');
+      video.poster = 'cycle-ride.jpg?v=2';
+      video.src = 'cycle-ride.mp4?v=2';
+    }
     const env = document.getElementById('envelope');
     const wrap = document.getElementById('envelopeWrapper');
     if (env) {
@@ -1625,7 +1635,10 @@
   const maintenanceTooltip = document.getElementById('maintenanceTooltip');
   const labelYes = document.getElementById('labelYes');
   const labelNo = document.getElementById('labelNo');
-  const catGunPopup = document.getElementById('catGunPopup');
+  const catGunPopup = new Image();
+  catGunPopup.id = 'catGunPopup';
+  catGunPopup.className = 'cat-gun-popup';
+  catGunPopup.alt = 'Watch out!';
 
   let dodgeCount = 0;
   let noDodgeTimer = null;
