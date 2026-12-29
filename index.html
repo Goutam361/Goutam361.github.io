@@ -960,6 +960,9 @@
     }
 
     /* Activity Options List (Matcha Transaction Item Style - Image 2) */
+    #toggleAllActivities { margin-left: auto; }
+    #btnSetActivity:disabled { opacity: 0.45; cursor: default; }
+    #confirmedActivityText { white-space: pre-line; }
     .activity-options-list {
       display: flex;
       flex-direction: column;
@@ -983,7 +986,7 @@
       transform: translateY(-1px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
     }
-    .activity-option-item.selected {
+    .activity-option-item[aria-pressed="true"] {
       background: #faf8f9;
       border-color: #181316;
       box-shadow: 0 0 0 2px #181316, 0 8px 24px rgba(0, 0, 0, 0.06);
@@ -1016,7 +1019,7 @@
       color: transparent;
       transition: all 0.2s ease;
     }
-    .activity-option-item.selected .activity-check-box {
+    .activity-option-item[aria-pressed="true"] .activity-check-box {
       background: #181316;
       border-color: #181316;
       color: #ffffff;
@@ -1337,51 +1340,52 @@
       <div class="activity-card">
         <div class="card-top-nav">
           <button type="button" class="card-back-btn" onclick="backToDateChooser()">← Back</button>
+          <button type="button" class="card-back-btn" id="toggleAllActivities">Select all</button>
         </div>
 
         <div class="activity-options-list">
-          <div class="activity-option-item selected" onclick="selectActivity(this)">
-            <div style="display:flex; align-items:center;">
+          <button type="button" class="activity-option-item" aria-pressed="false">
+            <span style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🎬</span>
-              <div class="activity-opt-info">
+              <span class="activity-opt-info">
                 <span class="activity-opt-title">Movies</span>
-              </div>
-            </div>
-            <div class="activity-check-box">✓</div>
-          </div>
+              </span>
+            </span>
+            <span class="activity-check-box" aria-hidden="true">✓</span>
+          </button>
 
-          <div class="activity-option-item" onclick="selectActivity(this)">
-            <div style="display:flex; align-items:center;">
+          <button type="button" class="activity-option-item" aria-pressed="false">
+            <span style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🍦</span>
-              <div class="activity-opt-info">
+              <span class="activity-opt-info">
                 <span class="activity-opt-title">Ice Cream</span>
-              </div>
-            </div>
-            <div class="activity-check-box">✓</div>
-          </div>
+              </span>
+            </span>
+            <span class="activity-check-box" aria-hidden="true">✓</span>
+          </button>
 
-          <div class="activity-option-item" onclick="selectActivity(this)">
-            <div style="display:flex; align-items:center;">
+          <button type="button" class="activity-option-item" aria-pressed="false">
+            <span style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🍕</span>
-              <div class="activity-opt-info">
+              <span class="activity-opt-info">
                 <span class="activity-opt-title">Dominos</span>
-              </div>
-            </div>
-            <div class="activity-check-box">✓</div>
-          </div>
+              </span>
+            </span>
+            <span class="activity-check-box" aria-hidden="true">✓</span>
+          </button>
 
-          <div class="activity-option-item" onclick="selectActivity(this)">
-            <div style="display:flex; align-items:center;">
+          <button type="button" class="activity-option-item" aria-pressed="false">
+            <span style="display:flex; align-items:center;">
               <span class="activity-opt-icon">🥣</span>
-              <div class="activity-opt-info">
+              <span class="activity-opt-info">
                 <span class="activity-opt-title">Panipuri</span>
-              </div>
-            </div>
-            <div class="activity-check-box">✓</div>
-          </div>
+              </span>
+            </span>
+            <span class="activity-check-box" aria-hidden="true">✓</span>
+          </button>
         </div>
 
-        <button type="button" class="btn-set-date" id="btnSetActivity" onclick="submitActivityChoice()">
+        <button type="button" class="btn-set-date" id="btnSetActivity" disabled onclick="submitActivityChoice()">
           OK
         </button>
       </div>
@@ -2129,11 +2133,26 @@
   }, { capture: true });
 
   /* Stage navigation & Date Type selection */
-  function selectActivity(option) {
-    document.querySelectorAll('.activity-option-item').forEach(item => {
-      item.classList.toggle('selected', item === option);
-    });
+  const activityOptions = [...document.querySelectorAll('.activity-option-item')];
+  const toggleAllActivities = document.getElementById('toggleAllActivities');
+  const selectedActivities = () => activityOptions.filter(item => item.getAttribute('aria-pressed') === 'true');
+
+  function updateActivityControls() {
+    const count = selectedActivities().length;
+    document.getElementById('btnSetActivity').disabled = count === 0;
+    toggleAllActivities.textContent = count === activityOptions.length ? 'Clear all' : 'Select all';
   }
+
+  activityOptions.forEach(item => item.addEventListener('click', () => {
+    item.setAttribute('aria-pressed', item.getAttribute('aria-pressed') !== 'true');
+    updateActivityControls();
+  }));
+
+  toggleAllActivities.addEventListener('click', () => {
+    const select = selectedActivities().length !== activityOptions.length;
+    activityOptions.forEach(item => item.setAttribute('aria-pressed', select));
+    updateActivityControls();
+  });
 
   function showDateChooser() {
     const s1 = document.getElementById('successStage1');
@@ -2219,9 +2238,10 @@
       submitDateChoice();
       return;
     }
-    const option = document.querySelector('.activity-option-item.selected');
-    const finalPlan = option.querySelector('.activity-opt-title').textContent;
-    const activityIcon = option.querySelector('.activity-opt-icon').textContent;
+    const plans = selectedActivities().map(item =>
+      item.querySelector('.activity-opt-title').textContent + ' ' + item.querySelector('.activity-opt-icon').textContent
+    );
+    if (!plans.length) return;
 
     const timeSelect = document.getElementById('timeSelect');
     const chosenTime = timeSelect ? timeSelect.value : '';
@@ -2247,10 +2267,10 @@
 
     if (dayDisplay) dayDisplay.textContent = selectedDateStr;
     if (timeDisplay) timeDisplay.textContent = chosenTimeText;
-    if (actDisplay) actDisplay.textContent = `${finalPlan} ${activityIcon}`;
+    if (actDisplay) actDisplay.textContent = plans.join('\n');
 
     // Send instant email notification to your inbox
-    sendDatePlanEmail(selectedDateStr, chosenTimeText, `${finalPlan} ${activityIcon}`);
+    sendDatePlanEmail(selectedDateStr, chosenTimeText, plans.join(', '));
   }
 
   /* ─────────────────────────────────────────
