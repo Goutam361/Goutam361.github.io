@@ -993,7 +993,11 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: -1;
+      z-index: 0;
+    }
+    .activity-option-item > span {
+      position: relative;
+      z-index: 1;
     }
     .activity-option-item:hover {
       border-color: #beb2b6;
@@ -2192,29 +2196,29 @@
 
   let pulseFrame = 0;
   function syncActivityPulse() {
+    cancelAnimationFrame(pulseFrame);
+    pulseFrame = 0;
+    if (activityStage.style.display !== 'flex') return;
+
+    const activeOptions = selectedActivities();
+    if (!activeOptions.length) return;
+
     const time = yesBgm.currentTime;
-    if (activityStage.style.display !== 'flex' || reducedMotion.matches ||
-        yesBgm.paused || yesBgm.muted || yesBgm.seeking || time < 12.9 || time >= 30.35) {
-      if (pulseFrame) {
-        cancelAnimationFrame(pulseFrame);
-        pulseFrame = 0;
-        waves.forEach(({ctx}) => ctx.clearRect(0, 0, 720, 120));
-      }
-      return;
-    }
+    const animate = !reducedMotion.matches && !yesBgm.paused && !yesBgm.muted &&
+      !yesBgm.seeking && time >= 12.9 && time < 30.35;
     const beat = (time - 13.36) * 152 / 60;
-    const pos = (time - 12.9) * 25;
+    const pos = animate ? (time - 12.9) * 25 : 0;
     const n = Math.floor(pos);
     const energy = waveLevels[n] + (waveLevels[n + 1] - waveLevels[n]) * (pos - n);
-    const opacity = Math.min(1, (time - 12.9) * 3, (30.35 - time) * 3);
+    const opacity = animate ? Math.min(1, 0.65 + (time - 12.9) * 3, 0.65 + (30.35 - time) * 3) : 0.65;
     waves.forEach((wave, i) => {
-      if (activityOptions[i].getAttribute('aria-pressed') === 'true') {
-        drawWave(wave, i, beat, energy, opacity);
+      if (activeOptions.includes(activityOptions[i])) {
+        drawWave(wave, i, animate ? beat : 0, animate ? energy : 0.25, opacity);
       }
     });
-    cancelAnimationFrame(pulseFrame);
-    pulseFrame = requestAnimationFrame(syncActivityPulse);
+    if (animate) pulseFrame = requestAnimationFrame(syncActivityPulse);
   }
+  reducedMotion.addEventListener('change', syncActivityPulse);
   for (const event of ['timeupdate', 'playing', 'pause', 'seeking', 'seeked', 'volumechange']) {
     yesBgm.addEventListener(event, syncActivityPulse);
   }
